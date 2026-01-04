@@ -109,7 +109,7 @@ pre {
     overflow: hidden;
     background-color: #2c3e50; /* Dark Blue */
     position: sticky;
-    top: 0;
+    top: 0px;
     width: 100%;
     display: flex;
     justify-content: space-between; /* Space out logo and links/icon */
@@ -152,7 +152,7 @@ pre {
     display: none;
     color: white;
     font-size: 24px;
-    padding: 10px 0;
+    padding: 20px 40px;
     text-decoration: none;
 }
 
@@ -161,8 +161,7 @@ pre {
     /* Hide desktop links and show icon */
     .nav-links {
         display: none; /* Hide the menu by default on small screens */
-        position: absolute;
-        top: 50px; /* Position below the navbar */
+        position: sticky;
         left: 0;
         width: 100%;
         background-color: #2c3e50;
@@ -181,7 +180,7 @@ pre {
     
     /* JavaScript will add this class to show the menu */
     .nav-links.responsive {
-        display: block;
+        display: inline-block;
     }
     
     /* Adjust logo padding for mobile */
