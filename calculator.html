@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collatz Sequence Calculator</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- ADDED CSS to better style the calculator area and canvas -->
+    <style>
+        .calculator-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            background-color: #f9f9f9;
+        }
+        .calculator-area label {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        #startNumber {
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            font-size: 1.2em;
+            width: 100%;
+            max-width: 200px;
+            text-align: center;
+        }
+        .calculator-area button {
+            padding: 10px 20px;
+            background-color: #1abc9c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+        }
+        .calculator-area button:hover {
+            background-color: #16a085;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .summary-item {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #34495e;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .summary-item span {
+            display: block;
+            font-size: 1.8em;
+            color: #3498db;
+            margin-top: 5px;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #e74c3c;
+            background-color: #fdeaea;
+            border-radius: 5px;
+        }
+        /* New styling for the graph canvas */
+        #collatzGraph {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 500px;
+            margin-top: 30px;
+            border: 1px solid #ccc;
+            background-color: #ffffff;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <a href="index.html">Collatz Explorer</a>
+        </div>
+        <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
+            &#9776;
+        </a>
+        <nav class="nav-links" id="myLinks">
+            <a href="index.html">Home</a>
+            <a href="observations.html">My Observations</a>
+            <a href="visualizations.html">Visualizations</a>
+            <a href="calculator.html" class="active">Sequence Calculator</a>
+            <a href="about.html">About</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Calculate Your Own Collatz Sequence 💻</h1>
+        
+        <p>Enter any positive integer below to see the exact steps it takes to reach 1, along with a visual graph of the sequence's path.</p>
+        
+        <div class="calculator-area">
+            <label for="startNumber">Enter a starting number (n > 0):</label>
+            <input type="number" id="startNumber" value="27" min="1">
+            <button onclick="calculateAndDisplaySequence()">Calculate Sequence</button>
+        </div>
+        
+        <div id="results">
+            <!-- Summary stats and the canvas will be inserted here by JavaScript -->
+        </div>
+
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
+

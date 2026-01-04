@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collatz Visualizations</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- === KaTeX INTEGRATION START === -->
+    <!-- Load KaTeX CSS for styling -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" xintegrity="sha384-wn5S2OkH06Y3Y8pI3bY78YgAWM3E1kK/M3H9M+C/M+C" crossorigin="anonymous">
+    <!-- Load KaTeX JS library -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" xintegrity="sha384-wn5S2OkH06Y3Y8YgAWM3E1kK/M3H9M+C/M+C" crossorigin="anonymous"></script>
+    <!-- Load KaTeX Auto-Render extension -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" xintegrity="sha384-y0Nqj8j+NfM3bWk9U/0M3bWk9YgAWM3E1kK/M3H9M+C/M+C" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script>
+    <!-- === KaTeX INTEGRATION END === -->
+
+    
+    <style>
+        /* Specific styles for the visualization page */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #f0f4f7;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .controls label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .controls input[type="text"] { /* Changed type to text */
+            padding: 8px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            width: 80px;
+            text-align: center;
+            font-size: 1em;
+        }
+        .controls button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+        }
+        .controls button:hover {
+            background-color: #2980b9;
+        }
+        #treeCanvas {
+            display: block;
+            width: 100%;
+            height: 600px; /* Fixed height for better canvas drawing */
+            max-width: 100%;
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        /* Style for the new details panel */
+        #nodeDetails {
+            min-height: 100px;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <a href="index.html">Collatz Explorer</a>
+        </div>
+        <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
+            &#9776;
+        </a>
+        <nav class="nav-links" id="myLinks">
+            <a href="index.html">Home</a>
+            <a href="observations.html">My Observations</a>0
+            <a href="visualizations.html" class="active">Visualizations</a>
+            <a href="calculator.html">Sequence Calculator</a>
+            <a href="about.html">About</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Collatz Compressed Binary Tree Visualization 🌳</h1>
+        
+        <p>This visualization uses a modified Collatz rule to create a perfect binary tree structure, illustrating all possible paths from a given starting number (N) down to a specific depth. **Click on any node to see its full algebraic formula.**</p>
+        
+        <div class="controls">
+            <label for="startN">Start Number (N):</label>
+            <input type="text" id="startN" value="N">
+            
+            <label for="depth">Depth:</label>
+            <input type="number" id="depth" value="4" min="1" max="8">
+            
+            <button onclick="drawCompressedTree()">Draw Tree</button>
+        </div>
+        
+        <canvas id="treeCanvas"></canvas>
+
+        <!-- New Details Panel for Clickable Nodes -->
+        <div id="nodeDetails" class="mt-8 p-4 bg-gray-100 border border-gray-300 rounded-lg shadow-md">
+            <p class="text-gray-500 text-center">Click on a node in the tree to view its full algebraic expression.</p>
+        </div>
+
+        <p class="mt-4 text-center text-gray-600">
+            <strong>Rules for this Tree:</strong>
+            <ul>
+                <li><strong>Left Branch (N is Even):</strong> N ► N/2</li>
+                <li><strong>Right Branch (N is Odd):</strong> N ► (3N+1)/2</li>
+            </ul>
+            The compact nodes display the path state: **n** (Odd steps), **m** (total steps), and **f** (constant term).
+        </p>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

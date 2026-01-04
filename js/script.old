@@ -1,0 +1,184 @@
+// script.js
+
+// Function to toggle the navigation menu on small screens
+function toggleMenu() {
+    var x = document.getElementById("myLinks");
+    if (x.className === "nav-links") {
+        x.className += " responsive";
+    } else {
+        x.className = "nav-links";
+    }
+}
+
+/**
+ * Draws the Collatz sequence as a line graph on a canvas.
+ * @param {HTMLCanvasElement} canvas The canvas element to draw on.
+ * @param {number[]} sequence The array of numbers in the Collatz sequence.
+ * @param {number} maxVal The maximum value reached in the sequence.
+ */
+function drawGraph(canvas, sequence, maxVal) {
+    const ctx = canvas.getContext('2d');
+    const padding = 30; // Space for axes and labels
+    const canvasWidth = canvas.width;
+    const canvasHeight = canvas.height;
+    
+    // Clear canvas for fresh draw
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    
+    // If the sequence is just [1], don't try to plot, just draw axes
+    if (sequence.length <= 1) return;
+
+    // --- Scaling Factors ---
+    // X-axis scale (steps): Maps index (0 to length-1) to canvas width
+    const xUnit = (canvasWidth - padding * 2) / (sequence.length - 1);
+    // Y-axis scale (value): Maps value (1 to maxVal) to canvas height
+    // We reserve some vertical space for the top label, so maxVal doesn't touch the top edge.
+    const yUnit = (canvasHeight - padding * 2) / (maxVal > 1 ? maxVal : 2); 
+
+    // Function to transform sequence value (Y) to canvas coordinate (Y-coordinate is inverted)
+    const yTransform = (value) => {
+        // Start from the bottom padding and move up based on value
+        return canvasHeight - padding - (value * yUnit);
+    };
+
+    // --- Draw Axes and Labels ---
+    ctx.strokeStyle = '#ccc';
+    ctx.lineWidth = 1;
+    ctx.font = '10px Arial';
+    ctx.fillStyle = '#666';
+
+    // X-axis (bottom line)
+    ctx.beginPath();
+    ctx.moveTo(padding, canvasHeight - padding);
+    ctx.lineTo(canvasWidth - padding, canvasHeight - padding);
+    ctx.stroke();
+
+    // Y-axis (left line)
+    ctx.beginPath();
+    ctx.moveTo(padding, padding);
+    ctx.lineTo(padding, canvasHeight - padding);
+    ctx.stroke();
+    
+    // Draw Y-axis Max Value Label
+    ctx.fillText(maxVal.toLocaleString(), 5, padding + 5); 
+    // Draw X-axis 0 Label
+    ctx.fillText('0', padding, canvasHeight - padding + 15); 
+    // Draw X-axis Max Steps Label
+    ctx.textAlign = 'right';
+    ctx.fillText(sequence.length - 1, canvasWidth - padding, canvasHeight - padding + 15);
+    ctx.textAlign = 'left';
+
+    // --- Draw Sequence Line ---
+    ctx.beginPath();
+    ctx.strokeStyle = '#e74c3c'; // Red line for the path
+    ctx.lineWidth = 2;
+    
+    // Move to the starting point (step 0)
+    ctx.moveTo(padding, yTransform(sequence[0]));
+    
+    // Draw line segments for each subsequent point
+    sequence.forEach((value, index) => {
+        const x = padding + (index * xUnit);
+        const y = yTransform(value);
+        ctx.lineTo(x, y);
+    });
+    
+    ctx.stroke();
+
+    // --- Draw Start and End Points ---
+    
+    // Start Point (Circle)
+    const startX = padding;
+    const startY = yTransform(sequence[0]);
+    ctx.fillStyle = '#3498db'; // Blue for start
+    ctx.beginPath();
+    ctx.arc(startX, startY, 4, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // End Point (Circle at 1)
+    const endX = padding + ((sequence.length - 1) * xUnit);
+    const endY = yTransform(1);
+    ctx.fillStyle = '#1abc9c'; // Green for end (1)
+    ctx.beginPath();
+    ctx.arc(endX, endY, 4, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// Main function to calculate and display the Collatz sequence
+function calculateAndDisplaySequence() {
+    const inputElement = document.getElementById("startNumber");
+    const resultsDiv = document.getElementById("results");
+    
+    // Clear previous results
+    resultsDiv.innerHTML = '';
+
+    // --- Input Validation ---
+    let n = parseInt(inputElement.value);
+
+    if (isNaN(n) || n <= 0 || !Number.isInteger(n)) {
+        resultsDiv.innerHTML = '<p class="error">Please enter a valid positive integer.</p>';
+        return;
+    }
+    
+    // Safety limit to prevent browser crash on extremely large or long sequences
+    const MAX_STEPS = 10000; 
+
+    // --- Calculation Variables ---
+    let steps = 0;
+    let maxVal = n;
+    const sequence = [n];
+
+    try {
+        let current = n;
+
+        // Loop until current number hits 1 or reaches max steps
+        while (current !== 1 && steps < MAX_STEPS) {
+            // Collatz Rule: Even or Odd
+            if (current % 2 === 0) {
+                // Rule 1: Even (n / 2)
+                current = current / 2;
+            } else {
+                // Rule 2: Odd (3n + 1)
+                current = (3 * current) + 1;
+            }
+
+            // Update trackers
+            sequence.push(current);
+            maxVal = Math.max(maxVal, current);
+            steps++;
+        }
+
+        // --- Display Results Summary ---
+        
+        if (steps >= MAX_STEPS && current !== 1) {
+             resultsDiv.innerHTML = `<p class="error">Sequence calculation stopped after ${MAX_STEPS} steps to prevent excessive runtime. The number has not yet reached 1.</p>`;
+             return;
+        }
+
+        let html = `
+            <h2>Results for Starting Number: ${n}</h2>
+            <div class="summary-grid">
+                <div class="summary-item">Total Steps (Stopping Time): <span>${steps}</span></div>
+                <div class="summary-item">Maximum Value Reached: <span>${maxVal.toLocaleString()}</span></div>
+                <div class="summary-item">Final Value: <span>${current}</span></div>
+            </div>
+            <canvas id="collatzGraph" width="920" height="460"></canvas>
+        `;
+        
+        resultsDiv.innerHTML = html;
+        
+        // --- Draw Graph ---
+        const canvas = document.getElementById('collatzGraph');
+        // Ensure the canvas width matches the display width for responsiveness
+        const containerWidth = resultsDiv.clientWidth;
+        canvas.width = containerWidth;
+        canvas.height = containerWidth / 2; // Maintain a 2:1 aspect ratio
+        
+        drawGraph(canvas, sequence, maxVal);
+
+
+    } catch (e) {
+        resultsDiv.innerHTML = '<p class="error">An unexpected error occurred during calculation.</p>';
+        console.error(e);
+    }
+}
